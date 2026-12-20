@@ -21,8 +21,9 @@ import { JobsModule } from './jobs/jobs.module.js';
         username: config.get<string>('POSTGRES_USER', 'postgres'),
         password: config.getOrThrow<string>('POSTGRES_PASSWORD'),
         database: config.get<string>('POSTGRES_DB', 'app_db'),
-        synchronize: config.get('NODE_ENV') !== 'production',
+        synchronize: false,
         autoLoadEntities: true,
+        migrations: [__dirname + '/database/migrations/*.{ts, js}'],
       }),
       dataSourceFactory: async (options) => {
         const logger = new Logger('TypeORM');
