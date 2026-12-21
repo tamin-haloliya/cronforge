@@ -23,7 +23,7 @@ import { JobsModule } from './jobs/jobs.module.js';
         database: config.get<string>('POSTGRES_DB', 'app_db'),
         synchronize: false,
         autoLoadEntities: true,
-        migrations: [__dirname + '/database/migrations/*.{ts, js}'],
+        migrations: [import.meta.dirname + '/database/migrations/*.{ts, js}'],
       }),
       dataSourceFactory: async (options) => {
         const logger = new Logger('TypeORM');
