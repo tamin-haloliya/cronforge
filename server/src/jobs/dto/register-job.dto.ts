@@ -12,7 +12,7 @@ import {
 import { HandlerType } from '../enums/handler-type.enum.js';
 import { ScheduleType } from '../enums/schedule-type.enum.js';
 
-export class RegisterDto {
+export class RegisterJobDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)
