@@ -2,6 +2,7 @@ import {
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
   Max,
@@ -20,6 +21,9 @@ export class RegisterJobDto {
 
   @IsEnum(HandlerType)
   handler: HandlerType;
+
+  @IsObject()
+  payload: Record<string, unknown>;
 
   @IsEnum(ScheduleType)
   scheduleType: ScheduleType;
