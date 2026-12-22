@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { JobsModule } from './jobs/jobs.module.js';
 
 @Module({
   imports: [
@@ -20,8 +21,9 @@ import { AppService } from './app.service.js';
         username: config.get<string>('POSTGRES_USER', 'postgres'),
         password: config.getOrThrow<string>('POSTGRES_PASSWORD'),
         database: config.get<string>('POSTGRES_DB', 'app_db'),
-        synchronize: config.get('NODE_ENV') !== 'production',
+        synchronize: false,
         autoLoadEntities: true,
+        migrations: [import.meta.dirname + '/database/migrations/*.{ts, js}'],
       }),
       dataSourceFactory: async (options) => {
         const logger = new Logger('TypeORM');
@@ -38,6 +40,7 @@ import { AppService } from './app.service.js';
         }
       },
     }),
+    JobsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

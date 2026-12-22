@@ -51,7 +51,7 @@ the scheduler loop, and execution tracking.
 
 ## Roadmap
 
-- [ ] Project setup
+- [x] Project setup
 - [ ] One-time jobs and scheduler loop
 - [ ] Execution history and retries
 - [ ] Interval and cron jobs
