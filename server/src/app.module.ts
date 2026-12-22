@@ -2,8 +2,6 @@ import { Logger, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { JobsModule } from './jobs/jobs.module.js';
 
 @Module({
@@ -42,7 +40,7 @@ import { JobsModule } from './jobs/jobs.module.js';
     }),
     JobsModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}
