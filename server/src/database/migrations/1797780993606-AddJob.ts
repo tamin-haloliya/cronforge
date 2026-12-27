@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class Init1797780993606 implements MigrationInterface {
-    name = 'Init1797780993606'
+export class AddJob1797780993606 implements MigrationInterface {
+    name = 'AddJob1797780993606'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."jobs_handler_enum" AS ENUM('SEND_EMAIL', 'HTTP_REQUEST', 'LOG')`);
