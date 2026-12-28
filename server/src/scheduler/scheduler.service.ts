@@ -14,12 +14,7 @@ export class SchedulerService {
 
   @Interval(5000)
   async poll() {
-    const [dueRuns, staleRuns] = await Promise.all([
-      this.claimDueJobs(),
-      this.recoverStaleRuns(),
-    ]);
-    const runs = [...dueRuns, ...staleRuns];
-    await Promise.allSettled(runs.map((run) => this.execute(run)));
+    await Promise.all([this.claimDueJobs(), this.recoverStaleRuns()]);
   }
 
   private async claimDueJobs() {
@@ -44,15 +39,14 @@ export class SchedulerService {
       const jobRuns = jobs.map((job) => {
         const scheduledFor = job.nextRunAt;
         job.lastRunAt = now;
-        ((job.jobStatus = JobStatus.COMPLETED),
-          (job.nextRunAt =
-            job.scheduleType == ScheduleType.ONE_TIME
-              ? null
-              : getNextRun({
-                  scheduleType: job.scheduleType,
-                  cronExpr: job.cronExpr,
-                  intervalSeconds: job.intervalSeconds,
-                })));
+        job.nextRunAt =
+          job.scheduleType == ScheduleType.ONE_TIME
+            ? null
+            : getNextRun({
+                scheduleType: job.scheduleType,
+                cronExpr: job.cronExpr,
+                intervalSeconds: job.intervalSeconds,
+              });
 
         return jobRunRepo.create({
           jobId: job.id,
@@ -92,18 +86,5 @@ export class SchedulerService {
 
       return manager.save(jobs);
     });
-  }
-
-  private async execute(run: JobRun) {
-    const { job } = run;
-    console.log(
-      run.id,
-      run.attemptCount,
-      job.handler,
-      job.jobStatus,
-      job.nextRunAt,
-      job.lastRunAt,
-      job.payload,
-    );
   }
 }
