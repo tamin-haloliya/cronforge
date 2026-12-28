@@ -52,10 +52,10 @@ the scheduler loop, and execution tracking.
 ## Roadmap
 
 - [x] Project setup
-- [ ] One-time jobs and scheduler loop
-- [ ] Execution history and retries
-- [ ] Interval and cron jobs
-- [ ] Multi-instance safe scheduling
-- [ ] Separate worker process
+- [x] One-time jobs and scheduler loop
+- [x] Execution history and retries
+- [x] Interval and cron jobs
+- [x] Multi-instance safe scheduling
+- [x] Separate worker process
 - [ ] Leases, heartbeats, and crash recovery
 - [ ] Metrics and dashboard
