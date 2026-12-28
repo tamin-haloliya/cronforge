@@ -53,7 +53,7 @@ export class SchedulerService {
           job,
           scheduledFor,
           runAfter: now,
-          lockedUntil: new Date(now.getTime() + 30 * 1000),
+          lockedUntil: null,
           runStatus: RunStatus.PENDING,
           attemptCount: 0,
         });
@@ -66,25 +66,44 @@ export class SchedulerService {
 
   private async recoverStaleRuns() {
     return this.dataSource.transaction(async (manager) => {
-      const jobs = await manager
+      const now = new Date();
+      const runs = await manager
         .getRepository(JobRun)
         .createQueryBuilder('run')
         .innerJoinAndSelect('run.job', 'job')
-        .where('run.lockedUntil <= :now', { now: new Date() })
-        .andWhere('run.runStatus = :status', { status: RunStatus.PENDING })
-        .andWhere('run.attemptCount < job.maxRetries')
+        .where('run.lockedUntil <= :now', { now })
+        .andWhere('run.runStatus = :status', { status: RunStatus.RUNNING })
         .orderBy('run.lockedUntil', 'ASC')
         .limit(20)
-        .setLock('pessimistic_write')
+        .setLock('pessimistic_write', undefined, ['run'])
         .setOnLocked('skip_locked')
         .getMany();
 
-      for (const job of jobs) {
-        job.lockedUntil = new Date(Date.now() + 30 * 1000);
-        job.attemptCount += 1;
+      if (runs.length === 0) {
+        return [];
       }
 
-      return manager.save(jobs);
+      const jobsToComplete: Job[] = [];
+      for (const run of runs) {
+        run.lockedUntil = null;
+        if (run.attemptCount < run.job.maxRetries) {
+          run.runStatus = RunStatus.PENDING;
+          run.runAfter = now;
+        } else {
+          run.runStatus = RunStatus.FAILED;
+          run.lastError = 'Max retries exceeded after worker lease expired';
+          if (run.job.nextRunAt === null) {
+            run.job.jobStatus = JobStatus.COMPLETED;
+            jobsToComplete.push(run.job);
+          }
+        }
+      }
+
+      if (jobsToComplete.length > 0) {
+        await manager.save(jobsToComplete);
+      }
+
+      return manager.save(runs);
     });
   }
 }
